@@ -1,0 +1,259 @@
+repeat task.wait() until game:IsLoaded()
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- ===== ROOT =====
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "TotalHubAnimated"
+
+-- ===== NOTIFY =====
+local function notify(txt)
+    local n = Instance.new("TextLabel", gui)
+    n.Size = UDim2.new(0,260,0,38)
+    n.Position = UDim2.new(1,-270,1,50)
+    n.BackgroundColor3 = Color3.fromRGB(45,45,45)
+    n.TextColor3 = Color3.new(1,1,1)
+    n.TextScaled = true
+    n.Text = txt
+    Instance.new("UICorner", n).CornerRadius = UDim.new(0,10)
+
+    TweenService:Create(n, TweenInfo.new(0.25), {
+        Position = UDim2.new(1,-270,1,-80)
+    }):Play()
+
+    task.delay(2, function()
+        TweenService:Create(n, TweenInfo.new(0.25), {
+            Position = UDim2.new(1,-270,1,50),
+            BackgroundTransparency = 1,
+            TextTransparency = 1
+        }):Play()
+        task.delay(0.3, function() n:Destroy() end)
+    end)
+end
+
+-- ===== MAIN =====
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,460,0,320)
+main.Position = UDim2.new(0.05,0,0.3,0)
+main.BackgroundColor3 = Color3.fromRGB(22,22,22)
+main.Visible = false
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,12)
+
+local openPos = main.Position
+local closePos = UDim2.new(openPos.X.Scale, openPos.X.Offset, openPos.Y.Scale, openPos.Y.Offset+40)
+
+-- ===== TITLE BAR =====
+local top = Instance.new("Frame", main)
+top.Size = UDim2.new(1,0,0,42)
+top.BackgroundTransparency = 1
+
+local title = Instance.new("TextLabel", top)
+title.Size = UDim2.new(1,-50,1,0)
+title.Position = UDim2.new(0,10,0,0)
+title.BackgroundTransparency = 1
+title.Text = "TOTAL SCRIPT HUB"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextScaled = true
+title.TextXAlignment = Left
+
+local closeBtn = Instance.new("TextButton", top)
+closeBtn.Size = UDim2.new(0,32,0,32)
+closeBtn.Position = UDim2.new(1,-38,0,5)
+closeBtn.Text = "X"
+closeBtn.TextScaled = true
+closeBtn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+closeBtn.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", closeBtn)
+
+-- ===== TABS =====
+local tabs = Instance.new("Frame", main)
+tabs.Size = UDim2.new(1,0,0,36)
+tabs.Position = UDim2.new(0,0,0,42)
+tabs.BackgroundTransparency = 1
+
+local function tabBtn(text,x)
+    local b = Instance.new("TextButton", tabs)
+    b.Size = UDim2.new(0.33,0,1,0)
+    b.Position = UDim2.new(x,0,0,0)
+    b.Text = text
+    b.TextScaled = true
+    b.BackgroundColor3 = Color3.fromRGB(35,35,35)
+    b.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0,8)
+    return b
+end
+
+local bPreset = tabBtn("Preset",0)
+local bLink   = tabBtn("Link",0.33)
+local bPaste  = tabBtn("Paste",0.66)
+
+-- ===== CONTENT =====
+local function content()
+    local f = Instance.new("Frame", main)
+    f.Size = UDim2.new(1,-20,1,-98)
+    f.Position = UDim2.new(0,10,0,84)
+    f.BackgroundColor3 = Color3.fromRGB(30,30,30)
+    Instance.new("UICorner", f).CornerRadius = UDim.new(0,12)
+    f.Visible = false
+    return f
+end
+
+local preset = content()
+local link   = content()
+local paste  = content()
+preset.Visible = true
+
+local function show(f)
+    preset.Visible=false; link.Visible=false; paste.Visible=false
+    f.Visible=true
+end
+bPreset.MouseButton1Click:Connect(function() show(preset) end)
+bLink.MouseButton1Click:Connect(function() show(link) end)
+bPaste.MouseButton1Click:Connect(function() show(paste) end)
+
+-- ===== PRESET =====
+local function pbtn(text,y,fn)
+    local b = Instance.new("TextButton", preset)
+    b.Size = UDim2.new(1,-20,0,42)
+    b.Position = UDim2.new(0,10,0,y)
+    b.Text = text
+    b.TextScaled = true
+    b.BackgroundColor3 = Color3.fromRGB(45,45,45)
+    b.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function()
+        local ok,err = pcall(fn)
+        notify(ok and ("Loaded: "..text) or ("Error: "..text))
+        if not ok then warn(err) end
+    end)
+end
+
+pbtn("Load Script 1",20,function()
+    -- dán script 1
+end)
+pbtn("Load Script 2",72,function()
+    -- dán script 2
+end)
+pbtn("Load Script 3",124,function()
+    -- dán script 3
+end)
+
+-- ===== LINK =====
+local linkBox = Instance.new("TextBox", link)
+linkBox.Size = UDim2.new(1,-20,0,42)
+linkBox.Position = UDim2.new(0,10,0,20)
+linkBox.PlaceholderText = "Dán link loadstring (http...)"
+linkBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+linkBox.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", linkBox)
+
+local loadLink = Instance.new("TextButton", link)
+loadLink.Size = UDim2.new(1,-20,0,42)
+loadLink.Position = UDim2.new(0,10,0,76)
+loadLink.Text = "LOAD"
+loadLink.TextScaled = true
+loadLink.BackgroundColor3 = Color3.fromRGB(60,60,60)
+loadLink.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", loadLink)
+
+loadLink.MouseButton1Click:Connect(function()
+    if linkBox.Text ~= "" then
+        local ok,err = pcall(function()
+            loadstring(game:HttpGet(linkBox.Text))()
+        end)
+        notify(ok and "Loaded from link" or "Load link failed")
+        if not ok then warn(err) end
+    end
+end)
+
+-- ===== PASTE =====
+local codeBox = Instance.new("TextBox", paste)
+codeBox.Size = UDim2.new(1,-20,1,-70)
+codeBox.Position = UDim2.new(0,10,0,10)
+codeBox.ClearTextOnFocus = false
+codeBox.MultiLine = true
+codeBox.TextWrapped = true
+codeBox.TextYAlignment = Top
+codeBox.TextXAlignment = Left
+codeBox.Text = "-- Dán script c?a b?n vào ?ây"
+codeBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+codeBox.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", codeBox)
+
+local runPaste = Instance.new("TextButton", paste)
+runPaste.Size = UDim2.new(1,-20,0,42)
+runPaste.Position = UDim2.new(0,10,1,-52)
+runPaste.Text = "RUN"
+runPaste.TextScaled = true
+runPaste.BackgroundColor3 = Color3.fromRGB(60,60,60)
+runPaste.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", runPaste)
+
+runPaste.MouseButton1Click:Connect(function()
+    local ok,err = pcall(function()
+        loadstring(codeBox.Text)()
+    end)
+    notify(ok and "Script ran" or "Run failed")
+    if not ok then warn(err) end
+end)
+
+-- ===== ICON =====
+local icon = Instance.new("TextButton", gui)
+icon.Size = UDim2.new(0,46,0,46)
+icon.Position = UDim2.new(0,10,0.5,0)
+icon.Text = "?"
+icon.TextScaled = true
+icon.BackgroundColor3 = Color3.fromRGB(50,50,50)
+icon.TextColor3 = Color3.new(1,1,1)
+icon.Active = true
+icon.Draggable = true
+Instance.new("UICorner", icon).CornerRadius = UDim.new(1,0)
+
+-- ===== ANIMATION =====
+local animating = false
+local function openMenu()
+    if animating or main.Visible then return end
+    animating = true
+    main.Visible = true
+    main.Position = closePos
+    main.BackgroundTransparency = 1
+    TweenService:Create(main, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Position = openPos,
+        BackgroundTransparency = 0
+    }):Play()
+    task.delay(0.25, function() animating=false end)
+end
+
+local function closeMenu()
+    if animating or not main.Visible then return end
+    animating = true
+    TweenService:Create(main, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+        Position = closePos,
+        BackgroundTransparency = 1
+    }):Play()
+    task.delay(0.2, function()
+        main.Visible = false
+        animating=false
+    end)
+end
+
+-- ===== CONTROLS =====
+icon.MouseButton1Click:Connect(function()
+    if main.Visible then closeMenu() else openMenu() end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    closeMenu()
+end)
+
+UIS.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.Insert then
+        if main.Visible then closeMenu() else openMenu() end
+    end
+end)
+
+-- m? l?n ??u
+openMenu()
